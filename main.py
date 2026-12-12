@@ -13,7 +13,7 @@ from urllib.parse import quote
 # ==================== 配置区域 ====================
 # Bark 设备码
 BARK_KEYS = [
-    "rcuMeBUdF5XA6852tt9ZcX",
+    "S7t4iZzfzZJa3ywBpApVLf",
 ]
 
 # 最小震级，低于此值不推送

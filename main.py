@@ -138,7 +138,7 @@ async def bark_fetch(session, key, title, subtitle, body, level):
     encoded_group = quote("地震预警")
     
     # 自定义铃声编码
-    encoded_sound = quote("音频截取_爱给网_aigei_com 2")
+    encoded_sound = quote("eew")
 
     url = (
         f"https://api.day.app/{key}/"

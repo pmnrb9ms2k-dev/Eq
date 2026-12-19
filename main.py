@@ -21,7 +21,7 @@ MIN_LOCAL_INTENSITY = 1
 WS_EEW_URL = "wss://ws-api.wolfx.jp/all_eew"
 WS_QLIST_URL = "wss://ws-api.wolfx.jp/cenc_eqlist"
 
-REPORT_MAX_AGE_SECONDS = 1800
+REPORT_MAX_AGE_SECONDS = 900
 
 PUSH_LEVEL = "critical"
 PUSH_SOUND = "eew"
@@ -34,6 +34,9 @@ CUI_PING_LON = 104.62
 
 P_WAVE_SPEED = 6.0
 S_WAVE_SPEED = 3.5
+
+# 单次运行约 5 小时 50 分钟后自动退出，留给 Actions 下一次启动
+MAX_RUN_SECONDS = 350 * 60
 
 RECENT_PUSH_LIMIT = 200
 # =================================================
@@ -562,7 +565,7 @@ async def start_web_server():
     log(f"健康检查服务已启动，监听端口 {port}")
 
 
-async def main():
+async def run_all():
     timeout = aiohttp.ClientTimeout(total=15)
     connector = aiohttp.TCPConnector(limit=20)
 
@@ -572,6 +575,16 @@ async def main():
             websocket_client(session, WS_EEW_URL),
             websocket_client(session, WS_QLIST_URL),
         )
+
+
+async def main():
+    log(f"启动地震预警，单次最长运行 {MAX_RUN_SECONDS} 秒")
+    try:
+        await asyncio.wait_for(run_all(), timeout=MAX_RUN_SECONDS)
+    except asyncio.TimeoutError:
+        log("达到单次最长运行时间，正常退出，等待下一轮定时启动")
+    except asyncio.CancelledError:
+        log("收到取消信号，退出")
 
 
 if __name__ == "__main__":
